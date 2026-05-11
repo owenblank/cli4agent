@@ -1,0 +1,10 @@
+[project]
+name = "test-cli-fixed"
+version = "1.0.0"
+description = "Local Test MCP Server"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+test-cli-fixed = "test_cli_fixed.__main__:main"

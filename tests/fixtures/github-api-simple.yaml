@@ -1,0 +1,754 @@
+openapi: 3.0.3
+info:
+  title: GitHub API v3 (Simplified for Testing)
+  description: |
+    Simplified GitHub REST API v3 specification for testing cli4agent CLI generator.
+    This spec includes the most commonly used endpoints.
+  version: 3.0.0
+  contact:
+    name: GitHub
+    url: https://github.com/contact
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://api.github.com
+    description: GitHub API Production Server
+
+security:
+  - bearerAuth: []
+
+paths:
+  /user:
+    get:
+      operationId: getAuthenticatedUser
+      summary: Get the authenticated user
+      description: |
+        Returns the currently authenticated user's profile information.
+        Requires authentication.
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                default:
+                  value:
+                    login: octocat
+                    id: 1
+                    node_id: MDQ6VXNlcjE=
+                    avatar_url: https://github.com/images/error/octocat_happy.gif
+                    gravatar_id: ''
+                    url: https://api.github.com/users/octocat
+                    type: User
+                    site_admin: false
+                    name: monalisa octocat
+                    company: GitHub
+                    blog: https://github.com/blog
+                    location: San Francisco
+                    email: octocat@github.com
+                    hireable: false
+                    bio: There once was...
+                    twitter_username: octocat
+                    public_repos: 2
+                    public_gists: 1
+                    followers: 20
+                    following: 0
+                    created_at: '2008-01-14T04:33:35Z'
+                    updated_at: '2008-01-14T04:33:35Z'
+                    private_gists: 81
+                    total_private_repos: 81
+                    owned_private_repos: 81
+                    disk_usage: 10000
+                    collaborators: 8
+                    two_factor_authentication: true
+                    plan:
+                      name: Medium
+                      space: 400
+                      private_repos: 20
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /users/{username}:
+    get:
+      operationId: getUser
+      summary: Get a user
+      description: |
+        Returns a user's profile information by username.
+        This endpoint does not require authentication for public users.
+      tags:
+        - Users
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: The handle for the GitHub user account
+          schema:
+            type: string
+          example: octocat
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /users/{username}/repos:
+    get:
+      operationId: listUserRepositories
+      summary: List repositories for a user
+      description: |
+        Lists public repositories for the specified user.
+      tags:
+        - Repositories
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: The handle for the GitHub user account
+          schema:
+            type: string
+          example: octocat
+        - name: type
+          in: query
+          description: |
+            Specifies the types of repositories to return.
+          schema:
+            type: string
+            enum: [all, owner, member]
+            default: all
+        - name: sort
+          in: query
+          description: |
+            Specifies the sort property.
+          schema:
+            type: string
+            enum: [created, updated, pushed, full_name]
+            default: full_name
+        - name: direction
+          in: query
+          description: |
+            The order of sort.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - name: per_page
+          in: query
+          description: |
+            The number of results per page (max 100).
+          schema:
+            type: integer
+            default: 30
+            maximum: 100
+        - name: page
+          in: query
+          description: |
+            Page number of the results.
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Repository'
+
+  /repos/{owner}/{repo}:
+    get:
+      operationId: getRepository
+      summary: Get a repository
+      description: |
+        Returns a repository's details.
+      tags:
+        - Repositories
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          description: The account owner of the repository
+          schema:
+            type: string
+          example: octocat
+        - name: repo
+          in: path
+          required: true
+          description: The name of the repository
+          schema:
+            type: string
+          example: Hello-World
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Repository'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /repos/{owner}/{repo}/issues:
+    get:
+      operationId: listIssues
+      summary: List repository issues
+      description: |
+        Lists issues in a repository.
+      tags:
+        - Issues
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          description: The account owner of the repository
+          schema:
+            type: string
+          example: octocat
+        - name: repo
+          in: path
+          required: true
+          description: The name of the repository
+          schema:
+            type: string
+          example: Hello-World
+        - name: state
+          in: query
+          description: |
+            Indicates the state of the issues to return.
+          schema:
+            type: string
+            enum: [open, closed, all]
+            default: open
+        - name: labels
+          in: query
+          description: |
+            Comma-separated list of label names.
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: |
+            What to sort results by.
+          schema:
+            type: string
+            enum: [created, updated, comments]
+            default: created
+        - name: direction
+          in: query
+          description: |
+            The direction of the sort.
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+        - name: since
+          in: query
+          description: |
+            Only show issues updated at or after this time.
+          schema:
+            type: string
+            format: date-time
+        - name: per_page
+          in: query
+          description: |
+            The number of results per page (max 100).
+          schema:
+            type: integer
+            default: 30
+            maximum: 100
+        - name: page
+          in: query
+          description: |
+            Page number of the results.
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /repos/{owner}/{repo}/issues:
+    post:
+      operationId: createIssue
+      summary: Create an issue
+      description: |
+        Creates an issue in the specified repository.
+        Requires authentication.
+      tags:
+        - Issues
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          description: The account owner of the repository
+          schema:
+            type: string
+          example: octocat
+        - name: repo
+          in: path
+          required: true
+          description: The name of the repository
+          schema:
+            type: string
+          example: Hello-World
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  description: The title of the issue
+                  example: 'Found a bug'
+                body:
+                  type: string
+                  description: The contents of the issue
+                  example: "I'm having a problem with this."
+                labels:
+                  type: array
+                  items:
+                    type: string
+                  description: Labels to associate with this issue
+                  example: ['bug', 'enhancement']
+                assignees:
+                  type: array
+                  items:
+                    type: string
+                  description: Logins for Users to assign to this issue
+                  example: ['octocat', 'hubot']
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+
+  /repos/{owner}/{repo}/issues/{issue_number}:
+    get:
+      operationId: getIssue
+      summary: Get an issue
+      description: |
+        Returns a single issue from the repository.
+      tags:
+        - Issues
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          description: The account owner of the repository
+          schema:
+            type: string
+          example: octocat
+        - name: repo
+          in: path
+          required: true
+          description: The name of the repository
+          schema:
+            type: string
+          example: Hello-World
+        - name: issue_number
+          in: path
+          required: true
+          description: The number that identifies the issue
+          schema:
+            type: integer
+          example: 42
+      responses:
+        '200':
+          description: Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: |
+        GitHub Personal Access Token (PAT).
+        Create a token at https://github.com/settings/tokens
+
+  schemas:
+    User:
+      type: object
+      properties:
+        login:
+          type: string
+          description: The username
+          example: octocat
+        id:
+          type: integer
+          description: The user ID
+          example: 1
+        node_id:
+          type: string
+          description: The node ID
+          example: MDQ6VXNlcjE=
+        avatar_url:
+          type: string
+          format: uri
+          description: The URL of the user's profile picture
+          example: https://github.com/images/error/octocat_happy.gif
+        gravatar_id:
+          type: string
+          description: The user's Gravatar ID
+          example: ''
+        url:
+          type: string
+          format: uri
+          description: The API URL for the user
+          example: https://api.github.com/users/octocat
+        type:
+          type: string
+          description: The type of user
+          example: User
+        site_admin:
+          type: boolean
+          description: Whether the user is a site admin
+          example: false
+        name:
+          type: string
+          description: The user's name
+          example: monalisa octocat
+        company:
+          type: string
+          description: The company the user works for
+          example: GitHub
+        blog:
+          type: string
+          format: uri
+          description: The user's blog URL
+          example: https://github.com/blog
+        location:
+          type: string
+          description: The user's location
+          example: San Francisco
+        email:
+          type: string
+          format: email
+          description: The user's email
+          example: octocat@github.com
+        hireable:
+          type: boolean
+          description: Whether the user is hireable
+          example: false
+        bio:
+          type: string
+          description: The user's bio
+          example: There once was...
+        public_repos:
+          type: integer
+          description: The number of public repositories
+          example: 2
+        public_gists:
+          type: integer
+          description: The number of public gists
+          example: 1
+        followers:
+          type: integer
+          description: The number of followers
+          example: 20
+        following:
+          type: integer
+          description: The number of users the user is following
+          example: 0
+        created_at:
+          type: string
+          format: date-time
+          description: When the account was created
+          example: '2008-01-14T04:33:35Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the account was last updated
+          example: '2008-01-14T04:33:35Z'
+
+    Repository:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The repository ID
+          example: 1296269
+        node_id:
+          type: string
+          description: The node ID
+          example: MDEwOlJlcG9zaXRvcnkxMjk2MjY5
+        name:
+          type: string
+          description: The repository name
+          example: Hello-World
+        full_name:
+          type: string
+          description: The full repository name
+          example: octocat/Hello-World
+        owner:
+          $ref: '#/components/schemas/User'
+        private:
+          type: boolean
+          description: Whether the repository is private
+          example: false
+        description:
+          type: string
+          description: The repository description
+          example: This your first repo!
+        fork:
+          type: boolean
+          description: Whether the repository is a fork
+          example: true
+        url:
+          type: string
+          format: uri
+          description: The API URL for the repository
+          example: https://api.github.com/repos/octocat/Hello-World
+        html_url:
+          type: string
+          format: uri
+          description: The HTML URL for the repository
+          example: https://github.com/octocat/Hello-World
+        language:
+          type: string
+          description: The primary language of the repository
+          example: null
+        forks_count:
+          type: integer
+          description: The number of forks
+          example: 9
+        stargazers_count:
+          type: integer
+          description: The number of stargazers
+          example: 80
+        watchers_count:
+          type: integer
+          description: The number of watchers
+          example: 80
+        open_issues_count:
+          type: integer
+          description: The number of open issues
+          example: 0
+        created_at:
+          type: string
+          format: date-time
+          description: When the repository was created
+          example: '2011-01-26T19:01:12Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the repository was last updated
+          example: '2011-01-26T19:14:43Z'
+        pushed_at:
+          type: string
+          format: date-time
+          description: When the repository was last pushed to
+          example: '2011-01-26T19:06:43Z'
+
+    Issue:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The issue ID
+          example: 1
+        node_id:
+          type: string
+          description: The node ID
+          example: MDU6SXNzdWUx
+        number:
+          type: integer
+          description: The issue number
+          example: 1347
+        title:
+          type: string
+          description: The issue title
+          example: Found a bug
+        user:
+          $ref: '#/components/schemas/User'
+        state:
+          type: string
+          description: The state of the issue
+          enum: [open, closed]
+          example: open
+        labels:
+          type: array
+          description: The issue labels
+          items:
+            $ref: '#/components/schemas/Label'
+        assignees:
+          type: array
+          description: The users assigned to the issue
+          items:
+            $ref: '#/components/schemas/User'
+        comments:
+          type: integer
+          description: The number of comments on the issue
+          example: 4
+        created_at:
+          type: string
+          format: date-time
+          description: When the issue was created
+          example: '2011-04-22T13:33:48Z'
+        updated_at:
+          type: string
+          format: date-time
+          description: When the issue was last updated
+          example: '2011-04-22T13:33:48Z'
+        closed_at:
+          type: string
+          format: date-time
+          description: When the issue was closed
+          example: '2011-04-22T13:33:48Z'
+        body:
+          type: string
+          description: The issue body
+          example: "I'm having a problem with this."
+
+    Label:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: The label ID
+          example: 208045946
+        node_id:
+          type: string
+          description: The node ID
+          example: MDU6TGFiZWwyMDgwNDU5NDY=
+        url:
+          type: string
+          format: uri
+          description: The API URL for the label
+          example: https://api.github.com/repos/octocat/Hello-World/labels/bug
+        name:
+          type: string
+          description: The label name
+          example: bug
+        color:
+          type: string
+          description: The label color
+          example: f29513
+        default:
+          type: boolean
+          description: Whether the label is a default label
+          example: true
+
+    ValidationError:
+      type: object
+      properties:
+        message:
+          type: string
+          description: The error message
+          example: Validation Failed
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              resource:
+                type: string
+                description: The resource that failed validation
+              field:
+                type: string
+                description: The field that failed validation
+              code:
+                type: string
+                description: The error code
+          description: The validation errors
+        documentation_url:
+          type: string
+          format: uri
+          description: The documentation URL
+          example: https://docs.github.com/rest
+
+  responses:
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Requires authentication
+              documentation_url:
+                type: string
+                format: uri
+                example: https://docs.github.com/rest
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Resource not accessible by integration
+              documentation_url:
+                type: string
+                format: uri
+                example: https://docs.github.com/rest
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: Not Found
+              documentation_url:
+                type: string
+                format: uri
+                example: https://docs.github.com/rest
+
+tags:
+  - name: Users
+    description: Operations about users
+  - name: Repositories
+    description: Operations about repositories
+  - name: Issues
+    description: Operations about issues

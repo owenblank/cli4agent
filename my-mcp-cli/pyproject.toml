@@ -1,0 +1,10 @@
+[project]
+name = "my-mcp-cli"
+version = "1.0.0"
+description = "GitMCP"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+my-mcp-cli = "my_mcp_cli.__main__:main"

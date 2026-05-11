@@ -1,0 +1,10 @@
+[project]
+name = "my-cli"
+version = "1.0.0"
+description = "基于 OpenAI API 格式 + Petstore 规范风格"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+my-cli = "my_cli.__main__:main"

@@ -1,0 +1,115 @@
+openapi: 3.0.0
+info:
+  title: Cookie Auth Test API
+  version: 1.0.0
+  description: Test API for Cookie authentication validation
+servers:
+  - url: http://localhost:8765
+    description: Test server
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      description: Session ID for authentication
+      name: sessionId
+security:
+  - cookieAuth: []
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Health check (no auth required)
+      description: Check if server is running
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  message:
+                    type: string
+  /api/user:
+    get:
+      operationId: getUser
+      summary: Get current user
+      description: Get authenticated user information
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  name:
+                    type: string
+                  email:
+                    type: string
+        '401':
+          description: Authentication failed
+  /api/products:
+    get:
+      operationId: getProducts
+      summary: Get products
+      description: Get list of products
+      responses:
+        '200':
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  products:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        price:
+                          type: number
+        '401':
+          description: Authentication failed
+  /api/login:
+    post:
+      operationId: login
+      summary: Login
+      description: Authenticate and get session ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+              required:
+                - username
+                - password
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  sessionId:
+                    type: string
+                  username:
+                    type: string

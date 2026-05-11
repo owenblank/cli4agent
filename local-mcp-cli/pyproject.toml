@@ -1,0 +1,10 @@
+[project]
+name = "local-mcp-cli"
+version = "1.0.0"
+description = "Local Test MCP Server"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+local-mcp-cli = "local_mcp_cli.__main__:main"
